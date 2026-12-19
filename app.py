@@ -1,9 +1,13 @@
+
 import os
 import pandas as pd
 import psycopg2
 import joblib
 
 from flask import Flask, render_template, request, jsonify
+from psycopg2.extras import Json, RealDictCursor
+from contextlib import closing
+from course_analysis import calculate_course_analysis
 
 app = Flask(__name__)
 
@@ -109,6 +113,142 @@ def get_predictions():
     conn.close()
 
     return jsonify(results)
+
+
+# Ders analizi sayfasi
+@app.route("/course-analysis")
+def course_analysis_page():
+    return render_template("course_analysis.html")
+
+
+# Ders analizi hesaplama ve kaydetme
+@app.route("/course-analysis", methods=["POST"])
+def course_analysis():
+    data = request.get_json(silent=True)
+
+    try:
+        result = calculate_course_analysis(data)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+    try:
+        with closing(get_connection()) as conn:
+            with conn:
+                with conn.cursor() as cursor:
+                    cursor.execute("""
+                        INSERT INTO course_analyses (
+                            course_name,
+                            midterm_grade,
+                            final_grade,
+                            quiz_grade,
+                            project_grade,
+                            lab_grade,
+                            midterm_weight,
+                            final_weight,
+                            quiz_weight,
+                            project_weight,
+                            lab_weight,
+                            passing_grade,
+                            minimum_final_grade,
+                            absences,
+                            maximum_absences,
+                            letter_grade_scale,
+                            average_grade,
+                            required_final_grade,
+                            letter_grade,
+                            result
+                        )
+                        VALUES (
+                            %s, %s, %s, %s, %s,
+                            %s, %s, %s, %s, %s,
+                            %s, %s, %s, %s, %s,
+                            %s, %s, %s, %s, %s
+                        )
+                        RETURNING id
+                    """, (
+                        result["course_name"],
+                        result["midterm_grade"],
+                        result["final_grade"],
+                        result["quiz_grade"],
+                        result["project_grade"],
+                        result["lab_grade"],
+                        result["midterm_weight"],
+                        result["final_weight"],
+                        result["quiz_weight"],
+                        result["project_weight"],
+                        result["lab_weight"],
+                        result["passing_grade"],
+                        result["minimum_final_grade"],
+                        result["absences"],
+                        result["maximum_absences"],
+                        Json(result["letter_grade_scale"]),
+                        result["average_grade"],
+                        result["required_final_grade"],
+                        result["letter_grade"],
+                        result["result"]
+                    ))
+
+                    result["id"] = cursor.fetchone()[0]
+
+    except psycopg2.Error:
+        app.logger.exception("Ders analizi kaydedilemedi")
+        return jsonify({
+            "error": "Veritabani kayit hatasi"
+        }), 500
+
+    return jsonify(result), 201
+
+
+# Kaydedilen ders analizlerini listele
+@app.route("/course-analyses")
+def get_course_analyses():
+    try:
+        with closing(get_connection()) as conn:
+            with conn.cursor(
+                cursor_factory=RealDictCursor
+            ) as cursor:
+                cursor.execute("""
+                    SELECT
+                        id,
+                        course_name,
+                        midterm_grade,
+                        final_grade,
+                        average_grade,
+                        required_final_grade,
+                        letter_grade,
+                        result,
+                        created_at
+                    FROM course_analyses
+                    ORDER BY id DESC
+                    LIMIT 100
+                """)
+
+                rows = cursor.fetchall()
+
+        results = []
+
+        for row in rows:
+            item = dict(row)
+
+            for field in [
+                "midterm_grade",
+                "final_grade",
+                "average_grade",
+                "required_final_grade"
+            ]:
+                if item[field] is not None:
+                    item[field] = float(item[field])
+
+            item["created_at"] = str(item["created_at"])
+            results.append(item)
+
+        return jsonify(results)
+
+    except psycopg2.Error:
+        app.logger.exception("Ders analizleri listelenemedi")
+        return jsonify({
+            "error": "Veritabani okuma hatasi"
+        }), 500
 
 
 if __name__ == "__main__":

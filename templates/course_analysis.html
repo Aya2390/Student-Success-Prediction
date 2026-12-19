@@ -1,0 +1,949 @@
+﻿
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ders Başarı Hesaplama</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101010;
+            color: #eeeeee;
+        }
+
+        header {
+            background: #181818;
+            border-bottom: 1px solid #444;
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: #c5c8cf;
+            margin: 0 0 12px;
+        }
+
+        header p {
+            color: #aaaaaa;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        nav a {
+            padding: 12px 20px;
+            border: 1px solid #777;
+            border-radius: 8px;
+            color: #c5c8cf;
+            text-decoration: none;
+        }
+
+        nav a.active {
+            background: #c5c8cf;
+            color: #101010;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: #1b1b1b;
+            border: 1px solid #383838;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        h2, h3 {
+            color: #c5c8cf;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .description {
+            color: #aaaaaa;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .letter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            color: #c5c8cf;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            background: #101010;
+            border: 1px solid #555;
+            color: #ffffff;
+            border-radius: 7px;
+            padding: 12px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 1px solid #c5c8cf;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #c5c8cf;
+            margin-right: 8px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .optional {
+            border: 1px solid #383838;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .optional .grid {
+            margin-top: 15px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .weight-info {
+            background: #101010;
+            border: 1px solid #555;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #79d99a;
+        }
+
+        .danger {
+            color: #ff8585;
+        }
+
+        .waiting {
+            color: #e8cb81;
+        }
+
+        button {
+            background: #c5c8cf;
+            color: #101010;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #eeeeee;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .main-button {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        details {
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+
+        summary {
+            cursor: pointer;
+            color: #c5c8cf;
+            font-weight: bold;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-box {
+            background: #101010;
+            border: 1px solid #444;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result-box span {
+            display: block;
+            color: #aaaaaa;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .result-box strong {
+            font-size: 24px;
+            color: #c5c8cf;
+        }
+
+        #resultStatus {
+            font-size: 23px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        #resultMessage {
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        #errorMessage {
+            color: #ff8585;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #444;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        th {
+            color: #c5c8cf;
+            background: #252525;
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .grid, .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            header h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Öğrenci Başarı Sistemi</h1>
+    <p>Notlarınızı hesaplayın, başarı durumunuzu öğrenin.</p>
+
+    <nav>
+        <a href="/">Başarı Tahmini</a>
+        <a href="/course-analysis" class="active">
+            Ders Başarı Hesaplama
+        </a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="card">
+        <h2>Ders Başarı Hesaplama</h2>
+
+<div class="optional">
+    <h3>Bu bölüm ne işe yarar?</h3>
+    <p class="description">
+        Kendi ders notlarınızı kullanarak genel ortalamanızı,
+        harf notunuzu ve dersi geçme durumunuzu hesaplayabilirsiniz.
+        Öğrenci numarası girmeniz gerekmez.
+    </p>
+
+    <h3>Nasıl kullanılır?</h3>
+    <p class="description">
+        1. Ders adınızı, vize notunuzu ve not ağırlıklarını girin.
+    </p>
+    <p class="description">
+        2. Dersinizde varsa quiz, proje ve uygulama seçeneklerini işaretleyin.
+    </p>
+    <p class="description">
+        3. Geçme notunu, minimum final sınırını ve varsa
+        devamsızlık koşullarını belirleyin.
+    </p>
+    <p class="description">
+        4. Final notunuz belli değilse final alanını boş bırakın.
+        Sistem geçmek için gereken minimum final notunu hesaplayacaktır.
+    </p>
+    <p class="description">
+        Hesaplamalar girdiğiniz değerlendirme kurallarına dayanır.
+        Üniversitenizin resmi notlandırma sonucu yerine geçmez.
+    </p>
+</div>
+
+<h3>Ders Bilgileri</h3>
+
+        <p class="description">
+            Dersinizin notlarını, değerlendirme ağırlıklarını
+            ve geçme koşullarını girerek başarı durumunuzu
+            hesaplayabilirsiniz.
+        </p>
+
+        <form id="analysisForm">
+
+            <div class="field">
+                <label for="courseName">Ders Adı</label>
+                <input type="text" id="courseName"
+                       maxlength="150"
+                       placeholder="Örn. Veritabanı Yönetim Sistemleri"
+                       required>
+            </div>
+
+            <h3>Vize ve Final</h3>
+
+            <div class="grid">
+                <div class="field">
+                    <label for="midtermGrade">Vize Notu</label>
+                    <input type="number" id="midtermGrade"
+                           min="0" max="100" step="0.01"
+                           placeholder="0 - 100" required>
+                </div>
+
+                <div class="field">
+                    <label for="midtermWeight">Vize Ağırlığı (%)</label>
+                    <input type="number" id="midtermWeight"
+                           class="weight" min="0.01" max="100"
+                           step="0.01" value="40" required>
+                </div>
+
+                <div class="field">
+                    <label for="finalGrade">Final Notu</label>
+                    <input type="number" id="finalGrade"
+                           min="0" max="100" step="0.01"
+                           placeholder="Bilinmiyorsa boş bırakın">
+                </div>
+
+                <div class="field">
+                    <label for="finalWeight">Final Ağırlığı (%)</label>
+                    <input type="number" id="finalWeight"
+                           class="weight" min="0.01" max="100"
+                           step="0.01" value="60" required>
+                </div>
+            </div>
+
+            <h3>Ek Değerlendirmeler</h3>
+
+            <p class="description">
+                Dersinizde bulunan değerlendirme türlerini seçin.
+            </p>
+
+            <div class="optional">
+                <label>
+                    <input type="checkbox" id="quizEnabled">
+                    Quiz
+                </label>
+
+                <div id="quizFields" class="grid hidden">
+                    <div>
+                        <label for="quizGrade">Quiz Notu</label>
+                        <input type="number" id="quizGrade"
+                               min="0" max="100" step="0.01">
+                    </div>
+                    <div>
+                        <label for="quizWeight">Quiz Ağırlığı (%)</label>
+                        <input type="number" id="quizWeight"
+                               class="weight" min="0.01"
+                               max="100" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <div class="optional">
+                <label>
+                    <input type="checkbox" id="projectEnabled">
+                    Proje
+                </label>
+
+                <div id="projectFields" class="grid hidden">
+                    <div>
+                        <label for="projectGrade">Proje Notu</label>
+                        <input type="number" id="projectGrade"
+                               min="0" max="100" step="0.01">
+                    </div>
+                    <div>
+                        <label for="projectWeight">Proje Ağırlığı (%)</label>
+                        <input type="number" id="projectWeight"
+                               class="weight" min="0.01"
+                               max="100" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <div class="optional">
+                <label>
+                    <input type="checkbox" id="labEnabled">
+                    Uygulama / Laboratuvar
+                </label>
+
+                <div id="labFields" class="grid hidden">
+                    <div>
+                        <label for="labGrade">Uygulama Notu</label>
+                        <input type="number" id="labGrade"
+                               min="0" max="100" step="0.01">
+                    </div>
+                    <div>
+                        <label for="labWeight">Uygulama Ağırlığı (%)</label>
+                        <input type="number" id="labWeight"
+                               class="weight" min="0.01"
+                               max="100" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <div id="weightInfo" class="weight-info">
+                Toplam Ağırlık: %100
+            </div>
+
+            <h3>Geçme Koşulları</h3>
+
+            <div class="grid">
+                <div class="field">
+                    <label for="passingGrade">Genel Geçme Notu</label>
+                    <input type="number" id="passingGrade"
+                           min="0" max="100" step="0.01"
+                           value="60" required>
+                </div>
+
+                <div class="field">
+                    <label for="minimumFinalGrade">
+                        Zorunlu Minimum Final Notu
+                    </label>
+                    <input type="number" id="minimumFinalGrade"
+                           min="0" max="100" step="0.01"
+                           placeholder="Yoksa boş bırakın">
+                </div>
+            </div>
+
+            <div class="optional">
+                <label>
+                    <input type="checkbox" id="attendanceEnabled">
+                    Devamsızlık Kontrolü
+                </label>
+
+                <div id="attendanceFields" class="grid hidden">
+                    <div>
+                        <label for="absences">Devamsızlık Sayısı</label>
+                        <input type="number" id="absences"
+                               min="0" step="1">
+                    </div>
+                    <div>
+                        <label for="maximumAbsences">
+                            İzin Verilen Maksimum Devamsızlık
+                        </label>
+                        <input type="number" id="maximumAbsences"
+                               min="0" step="1">
+                    </div>
+                </div>
+            </div>
+
+            <details>
+                <summary>Harf Notu Sınırlarını Düzenle</summary>
+
+                <p class="description">
+                    Varsayılan sınırları dersinizin değerlendirme
+                    kurallarına göre değiştirebilirsiniz.
+                    FF alt sınırı 0 olmalıdır.
+                </p>
+
+                <div class="letter-grid" id="letterScale"></div>
+            </details>
+
+            <button type="submit" class="main-button"
+                    id="calculateButton">
+                Ders Başarısını Hesapla
+            </button>
+
+            <p id="errorMessage" role="alert"></p>
+
+        </form>
+    </section>
+
+    <section class="card hidden" id="resultCard">
+        <h2>Analiz Sonucu</h2>
+
+        <p id="resultCourse"></p>
+
+        <div class="result-grid">
+            <div class="result-box">
+                <span>Genel Ortalama</span>
+                <strong id="averageResult">-</strong>
+            </div>
+
+            <div class="result-box">
+                <span>Hesaplanan Harf Notu</span>
+                <strong id="letterResult">-</strong>
+            </div>
+
+            <div class="result-box">
+                <span>Gerekli Minimum Final</span>
+                <strong id="requiredFinalResult">-</strong>
+            </div>
+        </div>
+
+        <div id="resultStatus"></div>
+        <p id="resultMessage"></p>
+        <p id="possibleLetters" class="description"></p>
+
+        <p class="description">
+            Harf notu hesaplanan ortalamaya göre gösterilir.
+            Başarı durumu ayrıca final ve devamsızlık
+            koşullarına göre belirlenir.
+        </p>
+
+        <p class="description">
+            Sonuçlar PostgreSQL veritabanına kaydedilmiştir.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>Ders Başarı Hesaplama Geçmişi</h2>
+
+        <button type="button" id="historyButton">
+            Analizleri Listele
+        </button>
+
+        <p id="historyMessage" class="description"></p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Ders</th>
+                        <th>Vize</th>
+                        <th>Final</th>
+                        <th>Ortalama</th>
+                        <th>Gerekli Final</th>
+                        <th>Harf Notu</th>
+                        <th>Durum</th>
+                        <th>Tarih</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Öğrenci Başarı Sistemi | Python, Flask ve PostgreSQL
+</footer>
+
+<script>
+    const get = id => document.getElementById(id);
+
+    const optionalTypes = ["quiz", "project", "lab"];
+
+    const defaultScale = {
+        AA: 90,
+        BA: 85,
+        BB: 80,
+        CB: 75,
+        CC: 70,
+        DC: 65,
+        DD: 60,
+        FD: 50,
+        FF: 0
+    };
+
+    const statusLabels = {
+        "Basarili": "Başarılı",
+        "Basarisiz": "Başarısız",
+        "Final bekleniyor": "Final bekleniyor",
+        "Final sinirindan kaldi": "Final sınırından kaldı",
+        "Devamsizliktan kaldi": "Devamsızlıktan kaldı",
+        "Gecmek mumkun degil": "Geçmek mümkün değil"
+    };
+
+    function numberValue(id) {
+        const value = get(id).value;
+
+        return value === "" ? null : Number(value);
+    }
+
+    function formatNumber(value) {
+        if (value === null || value === undefined) {
+            return "-";
+        }
+
+        return Number(value).toLocaleString("tr-TR", {
+            maximumFractionDigits: 2
+        });
+    }
+
+    function statusClass(status) {
+        if (status === "Basarili") {
+            return "success";
+        }
+
+        if (status === "Final bekleniyor") {
+            return "waiting";
+        }
+
+        return "danger";
+    }
+
+    // Harf notu alanlarini olustur
+    for (const [letter, value] of Object.entries(defaultScale)) {
+        const field = document.createElement("div");
+
+        const label = document.createElement("label");
+        label.textContent = letter;
+        label.htmlFor = "scale" + letter;
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.id = "scale" + letter;
+        input.min = "0";
+        input.max = "100";
+        input.step = "0.01";
+        input.value = value;
+        input.required = true;
+
+        field.append(label, input);
+        get("letterScale").appendChild(field);
+    }
+
+    // Toplam agirligi hesapla
+    function updateWeight() {
+        let total = (numberValue("midtermWeight") || 0)
+                  + (numberValue("finalWeight") || 0);
+
+        for (const type of optionalTypes) {
+            if (get(type + "Enabled").checked) {
+                total += numberValue(type + "Weight") || 0;
+            }
+        }
+
+        const valid = Math.abs(total - 100) < 0.000001;
+
+        get("weightInfo").textContent =
+            "Toplam Ağırlık: %" + formatNumber(total)
+            + (valid ? " - Geçerli" : " - Toplam %100 olmalıdır");
+
+        get("weightInfo").className =
+            "weight-info " + (valid ? "success" : "danger");
+
+        return valid;
+    }
+
+    // Ek degerlendirme alanlari
+    for (const type of optionalTypes) {
+        const checkbox = get(type + "Enabled");
+
+        function toggleFields() {
+            const enabled = checkbox.checked;
+
+            get(type + "Fields").classList.toggle(
+                "hidden", !enabled
+            );
+
+            for (const suffix of ["Grade", "Weight"]) {
+                const input = get(type + suffix);
+
+                input.disabled = !enabled;
+                input.required = enabled;
+            }
+
+            updateWeight();
+        }
+
+        checkbox.addEventListener("change", toggleFields);
+        toggleFields();
+    }
+
+    // Devamsizlik alanlari
+    function toggleAttendance() {
+        const enabled = get("attendanceEnabled").checked;
+
+        get("attendanceFields").classList.toggle(
+            "hidden", !enabled
+        );
+
+        for (const id of ["absences", "maximumAbsences"]) {
+            get(id).disabled = !enabled;
+            get(id).required = enabled;
+        }
+    }
+
+    get("attendanceEnabled").addEventListener(
+        "change", toggleAttendance
+    );
+
+    toggleAttendance();
+
+    document.querySelectorAll(".weight").forEach(input => {
+        input.addEventListener("input", updateWeight);
+    });
+
+    updateWeight();
+
+    // Analiz sonucunu goster
+    function showResult(data) {
+        get("resultCourse").textContent = data.course_name;
+
+        get("averageResult").textContent =
+            formatNumber(data.average_grade);
+
+        get("letterResult").textContent =
+            data.letter_grade || "-";
+
+        get("requiredFinalResult").textContent =
+            formatNumber(data.required_final_grade);
+
+        get("resultStatus").textContent =
+            (data.result === "Final bekleniyor" ? "Dersi geçmek için finalden en az " + formatNumber(data.required_final_grade) + " almalısınız." : (statusLabels[data.result] || data.result));
+
+        get("resultStatus").className =
+            statusClass(data.result);
+
+        let message = "";
+
+        if (data.result === "Final bekleniyor") {
+            message = "Dersi geçebilmek için finalden en az "
+                + formatNumber(data.required_final_grade)
+                + " almalısınız.";
+        } else if (data.result === "Basarili") {
+            message = "Tebrikler! Dersi başarıyla geçtiniz.";
+        } else if (data.result === "Final sinirindan kaldi") {
+            message = "Zorunlu minimum final notunu sağlayamadınız.";
+        } else if (data.result === "Devamsizliktan kaldi") {
+            message = "Devamsızlık sınırını aştığınız için dersi geçemezsiniz.";
+        } else if (data.result === "Gecmek mumkun degil") {
+            message = "Mevcut notlarınızla dersi geçmeniz mümkün değil. Gereken final notu 100'ün üzerindedir.";
+        } else {
+            message = "Genel geçme notunu sağlayamadınız.";
+        }
+
+        get("resultMessage").textContent = message;
+
+        get("possibleLetters").textContent =
+            data.possible_letters.length > 0
+            ? "Ortalamaya göre olası harf notları: "
+                + data.possible_letters.join(", ")
+            : "";
+
+        get("resultCard").classList.remove("hidden");
+
+        get("resultCard").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    // Ders analizi API istegi
+    get("analysisForm").addEventListener(
+        "submit", async function(event) {
+
+        event.preventDefault();
+
+        get("errorMessage").textContent = "";
+        get("resultCard").classList.add("hidden");
+
+        if (!updateWeight()) {
+            get("errorMessage").textContent =
+                "Not ağırlıklarının toplamı %100 olmalıdır.";
+            return;
+        }
+
+        const data = {
+            course_name: get("courseName").value.trim(),
+            midterm_grade: numberValue("midtermGrade"),
+            final_grade: numberValue("finalGrade"),
+            midterm_weight: numberValue("midtermWeight"),
+            final_weight: numberValue("finalWeight"),
+            passing_grade: numberValue("passingGrade"),
+            minimum_final_grade: numberValue("minimumFinalGrade"),
+            absences: null,
+            maximum_absences: null,
+            letter_grade_scale: {}
+        };
+
+        for (const type of optionalTypes) {
+            const enabled = get(type + "Enabled").checked;
+
+            data[type + "_grade"] = enabled
+                ? numberValue(type + "Grade") : null;
+
+            data[type + "_weight"] = enabled
+                ? numberValue(type + "Weight") : 0;
+        }
+
+        if (get("attendanceEnabled").checked) {
+            data.absences = numberValue("absences");
+            data.maximum_absences = numberValue("maximumAbsences");
+        }
+
+        for (const letter of Object.keys(defaultScale)) {
+            data.letter_grade_scale[letter] =
+                numberValue("scale" + letter);
+        }
+
+        get("calculateButton").disabled = true;
+        get("calculateButton").textContent = "Hesaplanıyor...";
+
+        try {
+            const response = await fetch("/course-analysis", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error || "Hesaplama hatası."
+                );
+            }
+
+            showResult(result);
+            await loadHistory();
+
+        } catch (error) {
+            get("errorMessage").textContent = error.message;
+        } finally {
+            get("calculateButton").disabled = false;
+            get("calculateButton").textContent =
+                "Ders Başarısını Hesapla";
+        }
+    });
+
+    // Analiz gecmisini listele
+    async function loadHistory() {
+        const tbody = get("historyBody");
+
+        get("historyMessage").textContent = "Yükleniyor...";
+
+        try {
+            const response = await fetch("/course-analyses");
+
+            if (!response.ok) {
+                throw new Error("Analizler alınamadı.");
+            }
+
+            const records = await response.json();
+
+            tbody.replaceChildren();
+
+            for (const record of records) {
+                const row = document.createElement("tr");
+
+                const values = [
+                    record.id,
+                    record.course_name,
+                    formatNumber(record.midterm_grade),
+                    formatNumber(record.final_grade),
+                    formatNumber(record.average_grade),
+                    formatNumber(record.required_final_grade),
+                    record.letter_grade || "-",
+                    statusLabels[record.result] || record.result,
+                    record.created_at
+                ];
+
+                values.forEach((value, index) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+
+                    if (index === 7) {
+                        cell.className = statusClass(record.result);
+                    }
+
+                    row.appendChild(cell);
+                });
+
+                tbody.appendChild(row);
+            }
+
+            get("historyMessage").textContent =
+                records.length === 0
+                ? "Henüz kayıtlı ders analizi bulunmuyor."
+                : records.length + " analiz listelendi.";
+
+        } catch (error) {
+            get("historyMessage").textContent = error.message;
+        }
+    }
+
+    get("historyButton").addEventListener("click", loadHistory);
+
+    loadHistory();
+</script>
+
+</body>
+</html>
+
+
