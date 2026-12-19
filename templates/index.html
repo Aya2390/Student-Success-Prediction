@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Öğrenci Başarı Tahmin Sistemi</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #101010;
+            color: #dddddd;
+            margin: 0;
+        }
+
+        header {
+            background-color: #c5c8cf;
+            color: #101010;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 12px;
+        }
+
+        header p {
+            margin: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background-color: #1c1c1c;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            border: 1px solid #333333;
+        }
+
+        h2 {
+            color: #c5c8cf;
+            margin-top: 0;
+        }
+
+        input {
+            background-color: #101010;
+            color: white;
+            padding: 12px;
+            width: 220px;
+            max-width: 100%;
+            border: 1px solid #555555;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            background-color: #c5c8cf;
+            color: #101010;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        button:hover {
+            background-color: #e5e7eb;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #65d99a;
+        }
+
+        .failure {
+            color: #ff7070;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            background-color: #111111;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #303030;
+        }
+
+        .metric-name {
+            color: #aaaaaa;
+            font-size: 14px;
+        }
+
+        .metric-value {
+            color: #c5c8cf;
+            font-size: 30px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .progress {
+            background-color: #353535;
+            height: 7px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: #c5c8cf;
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #333333;
+            text-align: center;
+        }
+
+        th {
+            background-color: #c5c8cf;
+            color: #101010;
+        }
+
+        td {
+            color: #dddddd;
+        }
+
+        tr:hover td {
+            background-color: #292929;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #999999;
+            font-size: 13px;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Öğrenci Başarı Tahmin Sistemi</h1>
+    <p>Makine Öğrenmesi ve PostgreSQL</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Öğrenci Başarı Tahmini</h2>
+
+        <p>Tahmin yapmak için öğrenci numarasını giriniz.</p>
+
+        <input type="number"
+               id="studentId"
+               min="1"
+               max="395"
+               placeholder="Öğrenci No (1-395)"
+               aria-label="Öğrenci numarası">
+
+        <button onclick="predict()">Tahmin Yap</button>
+
+        <div id="result" aria-live="polite"></div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Model Performansı</h2>
+
+        <p>Algoritma: Random Forest</p>
+
+        <div class="metrics">
+
+            <div class="metric">
+                <div class="metric-name">Accuracy</div>
+                <div class="metric-value">%86,08</div>
+
+                <div class="progress">
+                    <div class="progress-bar"
+                         style="width: 86.08%"></div>
+                </div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-name">Precision</div>
+                <div class="metric-value">%93,75</div>
+
+                <div class="progress">
+                    <div class="progress-bar"
+                         style="width: 93.75%"></div>
+                </div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-name">Recall</div>
+                <div class="metric-value">%84,91</div>
+
+                <div class="progress">
+                    <div class="progress-bar"
+                         style="width: 84.91%"></div>
+                </div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-name">F1 Score</div>
+                <div class="metric-value">%89,11</div>
+
+                <div class="progress">
+                    <div class="progress-bar"
+                         style="width: 89.11%"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Tahmin Geçmişi</h2>
+
+        <button onclick="loadPredictions()">
+            Tahminleri Listele
+        </button>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tahmin No</th>
+                        <th>Öğrenci No</th>
+                        <th>Sonuç</th>
+                        <th>Tarih</th>
+                    </tr>
+                </thead>
+
+                <tbody id="predictionTable"></tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    Veritabanı Projesi — Öğrenci Başarı Tahmin Sistemi
+</footer>
+
+<script>
+
+    async function predict() {
+
+        const studentId = Number(
+            document.getElementById("studentId").value
+        );
+
+        const result = document.getElementById("result");
+
+        if (!Number.isInteger(studentId) ||
+            studentId < 1 || studentId > 395) {
+
+            result.textContent =
+                "Geçerli bir öğrenci numarası giriniz.";
+
+            result.className = "failure";
+            return;
+        }
+
+        try {
+
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    student_id: studentId
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                result.textContent = data.error;
+                result.className = "failure";
+                return;
+            }
+
+            if (data.prediction === 1) {
+
+                result.textContent =
+                    "Tahmin Sonucu: Başarılı";
+
+                result.className = "success";
+
+            } else {
+
+                result.textContent =
+                    "Tahmin Sonucu: Başarısız";
+
+                result.className = "failure";
+            }
+
+            loadPredictions();
+
+        } catch (error) {
+
+            result.textContent =
+                "Bağlantı hatası oluştu.";
+
+            result.className = "failure";
+        }
+    }
+
+
+    async function loadPredictions() {
+
+        const table = document.getElementById(
+            "predictionTable"
+        );
+
+        try {
+
+            const response = await fetch("/predictions");
+
+            if (!response.ok) {
+                throw new Error("Veriler alınamadı.");
+            }
+
+            const data = await response.json();
+
+            table.innerHTML = "";
+
+            data.forEach(item => {
+
+                const row = table.insertRow();
+
+                row.insertCell().textContent = item.id;
+
+                row.insertCell().textContent =
+                    item.student_id;
+
+                const status = row.insertCell();
+
+                status.textContent =
+                    item.prediction === 1
+                    ? "Başarılı" : "Başarısız";
+
+                status.className =
+                    item.prediction === 1
+                    ? "success" : "failure";
+
+                row.insertCell().textContent =
+                    item.created_at;
+            });
+
+        } catch (error) {
+
+            alert("Tahmin geçmişi yüklenemedi.");
+        }
+    }
+
+    loadPredictions();
+
+</script>
+
+</body>
+</html>
